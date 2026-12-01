@@ -198,7 +198,11 @@ sealed class MainForm : Form
         content.Controls.Add(StatusBar(width));
         if (message is not null) content.Controls.Add(ErrorCard(width, message));
         if (Selected is { } p) foreach (var c in ProfileDetail(p, width)) content.Controls.Add(c);
-        else content.Controls.Add(EmptyState(width));
+        else
+        {
+            if (notice is not null) content.Controls.Add(Theme.Text(notice, Theme.Ui(9.5f), Theme.Secondary, width));
+            content.Controls.Add(EmptyState(width));
+        }
         content.ResumeLayout();
     }
 
