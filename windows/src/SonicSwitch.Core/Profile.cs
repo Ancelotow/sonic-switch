@@ -35,7 +35,9 @@ public sealed record VpnProfile
             || uri.Fragment.Length > 0 || uri.AbsolutePath != "/")
             throw new VpnException("Serveur invalide. Utilise un nom d’hôte ou une IP, avec un port facultatif, sans chemin ni identifiants.");
         var host = uri.HostNameType == UriHostNameType.IPv6 ? $"[{uri.IdnHost}]" : uri.IdnHost;
-        return uri.IsDefaultPort ? host : $"{host}:{uri.Port}";
+        // Keep any port written, even 443: NECLI's default is not the https one, so dropping it changes the server.
+        var authority = address[(address.IndexOf("://") + 3)..].TrimEnd('/');
+        return System.Text.RegularExpressions.Regex.IsMatch(authority, @":\d+$") ? $"{host}:{uri.Port}" : host;
     }
 
     public static IEnumerable<VpnProfile> Sorted(IEnumerable<VpnProfile> profiles) =>

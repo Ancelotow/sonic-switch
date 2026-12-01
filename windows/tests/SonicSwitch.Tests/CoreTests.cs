@@ -7,7 +7,10 @@ public class ProfileTests
     [Theory]
     [InlineData(" vpn.exemple.fr:4433 ", "vpn.exemple.fr:4433")]
     [InlineData("https://vpn.exemple.fr/", "vpn.exemple.fr")]
-    [InlineData("vpn.exemple.fr:443", "vpn.exemple.fr")]
+    [InlineData("vpn.exemple.fr:443", "vpn.exemple.fr:443")]
+    [InlineData("https://130.117.56.33:443/", "130.117.56.33:443")]
+    [InlineData("[2001:db8::1]:443", "[2001:db8::1]:443")]
+    [InlineData("[2001:db8::1]", "[2001:db8::1]")]
     [InlineData("192.0.2.1:4433", "192.0.2.1:4433")]
     public void NormalizesServer(string input, string expected) =>
         Assert.Equal(expected, new VpnProfile { Name = "a", Username = "u", Server = input }.Validated().Server);
