@@ -4,3 +4,7 @@ dist/
 .swiftpm/
 __pycache__/
 *.pyc
+bin/
+obj/
+*.user
+.vs/

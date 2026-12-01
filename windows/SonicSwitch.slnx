@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SonicSwitch.Core/SonicSwitch.Core.csproj" />
+    <Project Path="src/SonicSwitch/SonicSwitch.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SonicSwitch.Tests/SonicSwitch.Tests.csproj" />
+  </Folder>
+</Solution>
