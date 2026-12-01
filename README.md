@@ -2,6 +2,8 @@
 
 Une petite application native macOS pour basculer entre plusieurs VPN **SonicWall SSL VPN**. Elle utilise **SonicWall Mobile Connect**, déjà installé sur le Mac, pour établir les tunnels. Elle n’implémente pas de protocole VPN et ne remplace pas le client SonicWall.
 
+Une version Windows, basée sur SonicWall NetExtender, est disponible dans [`windows/`](windows/README.md).
+
 ## Utilisation
 
 1. Ouvrir l’application **SonicSwitch.app** produite dans le dossier `dist`.

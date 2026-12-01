@@ -1,0 +1,35 @@
+name: Vérifications Windows
+
+on:
+  pull_request:
+  push:
+    paths: ['windows/**', '.github/workflows/windows.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: '10.0.x'
+      - name: Tester et compiler
+        shell: pwsh
+        run: ./windows/build.ps1
+      - name: Conserver les exécutables de test
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: SonicSwitch-windows-${{ github.run_id }}
+          path: dist/windows/
+          if-no-files-found: error
+          retention-days: 7
