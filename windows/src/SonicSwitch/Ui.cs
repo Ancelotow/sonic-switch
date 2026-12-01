@@ -109,6 +109,10 @@ class PillButton : Button
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
+        // Transparent buttons repaint a stale parent buffer; clear with the first opaque color behind instead.
+        var behind = Parent;
+        while (behind is not null && behind is not Card && behind.BackColor.A < 255) behind = behind.Parent;
+        g.Clear(behind is Card card ? card.Fill : behind?.BackColor ?? Theme.Window);
         g.SmoothingMode = SmoothingMode.AntiAlias;
         var fill = !Enabled ? Color.FromArgb(Prominent ? 120 : 60, Prominent ? Theme.Teal : Theme.Gray)
             : Prominent ? (hover ? Theme.TealHover : Theme.Teal)

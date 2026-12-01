@@ -71,7 +71,7 @@ sealed class MainForm : Form
             ActiveLinkColor = Theme.Teal, LinkBehavior = LinkBehavior.HoverUnderline,
         };
         import.LinkClicked += async (_, _) => await ImportAsync(showResult: true);
-        var bottom = new Panel { Dock = DockStyle.Fill, Height = 80, Padding = new Padding(12), BackColor = Color.Transparent };
+        var bottom = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12), BackColor = Theme.Sidebar };
         bottom.Controls.Add(import);
         bottom.Controls.Add(add);
 
@@ -79,7 +79,7 @@ sealed class MainForm : Form
         sidebar.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         sidebar.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         sidebar.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        sidebar.RowStyles.Add(new RowStyle(SizeType.Absolute, 84));
+        sidebar.RowStyles.Add(new RowStyle(SizeType.Absolute, LogicalToDeviceUnits(96)));
         sidebar.Controls.AddRange([header, search, list, bottom]);
 
         detail.Controls.Add(content);
