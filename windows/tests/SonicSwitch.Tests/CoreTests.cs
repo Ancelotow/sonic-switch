@@ -83,6 +83,16 @@ public class NecliTests
         Assert.Equal(("127.0.0.1:9", "", "127.0.0.1:9"), (profiles[1].Server, profiles[1].Username, profiles[1].Name));
         Assert.Empty(Necli.ParseProfiles("                Name              Server         Domain       UserName\r\n"));
     }
+
+    [Fact]
+    public void ParsesShortcutArguments()
+    {
+        var p = Necli.ParseShortcut("connect -s vpn.exemple.fr:4433 -u jdupont -p secret -d \"Local Domain\"", "Bureau");
+        Assert.Equal(("Bureau", "vpn.exemple.fr:4433", "jdupont", "Local Domain"), (p!.Name, p.Server, p.Username, p.Domain));
+        Assert.Equal("", Necli.ParseShortcut("-s vpn.exemple.fr", "a")!.Username);
+        Assert.Null(Necli.ParseShortcut("connect -u jdupont", "a"));
+        Assert.Null(Necli.ParseShortcut("", "a"));
+    }
 }
 
 public class StorageTests
