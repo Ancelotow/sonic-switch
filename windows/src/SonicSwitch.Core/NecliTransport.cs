@@ -25,7 +25,13 @@ public sealed class NecliTransport(string? necliPath = null) : IVpnTransport
         Process.Start(new ProcessStartInfo(gui) { UseShellExecute = true })?.Dispose();
     }
 
-    public async Task<VpnState> StatusAsync(CancellationToken ct) => Necli.ParseStatus(await RunAsync(["showstatus"], ct));
+    public async Task<VpnState> StatusAsync(CancellationToken ct) => (await ShowStatusAsync(ct)).State;
+
+    public async Task<(VpnState State, string? Server)> ShowStatusAsync(CancellationToken ct)
+    {
+        var output = await RunAsync(["showstatus"], ct);
+        return (Necli.ParseStatus(output), Necli.ParseServer(output));
+    }
 
     public Task DisconnectAsync(CancellationToken ct) => RunAsync(["disconnect", "15"], ct);
 

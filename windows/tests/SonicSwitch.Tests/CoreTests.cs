@@ -46,6 +46,8 @@ public class NecliTests
         Assert.Equal(VpnState.Disconnected, Necli.ParseStatus("Status: Disconnected\r\n"));
         Assert.Equal(VpnState.Connected, Necli.ParseStatus("Status: Connected\r\nReceived: 12"));
         Assert.Equal(VpnState.Unknown, Necli.ParseStatus("garbage"));
+        Assert.Equal("62.210.224.66", Necli.ParseServer("Status: Connected\r\nServer: 62.210.224.66\r\nIP: 10.10.50.10"));
+        Assert.Null(Necli.ParseServer("Status: Disconnected\r\n"));
     }
 
     [Fact]
@@ -172,6 +174,23 @@ public class ConnectorTests
         await Connect(c, B);
         Assert.Equal(["connect a.example:4433 u pw LocalDomain code=123456", "disconnect", "connect b.example v pw Corp code=123456"], t.Calls);
         Assert.Equal(B.Id, c.ActiveProfile);
+    }
+
+    [Fact]
+    public void AdoptsProfileOfTunnelOpenedElsewhere()
+    {
+        var c = Make(new FakeTransport());
+        c.Observe(VpnState.Connected, "A.example", [A, B]);
+        Assert.Equal(A.Id, c.ActiveProfile);
+        c.Observe(VpnState.Connected, "b.example", [A, B]);
+        Assert.Equal(B.Id, c.ActiveProfile);
+        var b2 = B with { Id = Guid.NewGuid(), Username = "w" };
+        c.Observe(VpnState.Connected, "b.example", [A, B, b2]); // keeps the profile already on that host
+        Assert.Equal(B.Id, c.ActiveProfile);
+        c.Observe(VpnState.Connected, "a.example", [A, A with { Id = Guid.NewGuid() }]); // ambiguous: not guessed
+        Assert.Null(c.ActiveProfile);
+        c.Observe(VpnState.Connected, "other", [A, B]);
+        Assert.Null(c.ActiveProfile);
     }
 
     [Fact]
