@@ -399,14 +399,15 @@ sealed class MainForm : Form
     {
         if (refreshing || Busy) return;
         refreshing = true;
+        string? server = null;
         try
         {
-            state = await transport.StatusAsync(CancellationToken.None);
+            (state, server) = await transport.ShowStatusAsync(CancellationToken.None);
             monitoringError = state == VpnState.Unknown ? "NetExtender ne renvoie pas d’état reconnu." : null;
         }
         catch (VpnException e) { state = VpnState.Unknown; monitoringError = e.Message; }
         finally { refreshing = false; }
-        connector.Observe(state);
+        connector.Observe(state, server, profiles);
         var status = monitoringError is not null ? "État VPN indisponible"
             : state == VpnState.Connected ? $"{ActiveProfile?.Name ?? "NetExtender"} · Connecté" : "VPN déconnecté";
         tray.Text = ("SonicSwitch — " + status)[..Math.Min(63, ("SonicSwitch — " + status).Length)];

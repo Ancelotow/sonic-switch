@@ -17,16 +17,18 @@ public static class Necli
 
     public static VpnState ParseStatus(string output)
     {
-        foreach (var raw in output.Split('\n'))
-        {
-            var line = raw.Trim();
-            if (!line.StartsWith("Status:", StringComparison.OrdinalIgnoreCase)) continue;
-            var value = line["Status:".Length..].Trim();
-            if (value.Equals("Connected", StringComparison.OrdinalIgnoreCase)) return VpnState.Connected;
-            if (value.Equals("Disconnected", StringComparison.OrdinalIgnoreCase)) return VpnState.Disconnected;
-        }
+        var value = StatusField(output, "Status:");
+        if (value.Equals("Connected", StringComparison.OrdinalIgnoreCase)) return VpnState.Connected;
+        if (value.Equals("Disconnected", StringComparison.OrdinalIgnoreCase)) return VpnState.Disconnected;
         return VpnState.Unknown;
     }
+
+    /// <summary>Server of the current tunnel from <c>NECLI showstatus</c>, or null when absent.</summary>
+    public static string? ParseServer(string output) => StatusField(output, "Server:") is { Length: > 0 } s ? s : null;
+
+    static string StatusField(string output, string key) =>
+        output.Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.StartsWith(key, StringComparison.OrdinalIgnoreCase))
+            ?[key.Length..].Trim() ?? "";
 
     /// <summary>
     /// Arguments for <c>NECLI connect</c>. shortcut: NECLI only takes the password as an argument,

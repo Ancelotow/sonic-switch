@@ -53,11 +53,26 @@ public sealed class VpnConnector(IVpnTransport transport, TimeSpan? disconnectTi
     public Task DisconnectAsync(CancellationToken ct) =>
         Exclusive(async () => await StopAndWaitAsync(await transport.StatusAsync(ct), ct));
 
-    /// <summary>Forgets the active profile when NetExtender no longer reports a tunnel.</summary>
-    public void Observe(VpnState state)
+    /// <summary>
+    /// Forgets the active profile when NetExtender no longer reports a tunnel. When a tunnel runs to
+    /// a server the active profile does not point at (opened outside this app, or before it started),
+    /// adopts the only saved profile with that host.
+    /// shortcut: compares hosts as written, so a profile saved by name does not match a server shown as IP; resolve DNS if needed.
+    /// </summary>
+    public void Observe(VpnState state, string? server = null, IEnumerable<VpnProfile>? profiles = null)
     {
-        if (state == VpnState.Disconnected) ActiveProfile = null;
+        if (state == VpnState.Disconnected) { ActiveProfile = null; return; }
+        if (state != VpnState.Connected || server is null || profiles is null) return;
+        var host = Host(server);
+        var list = profiles.ToList();
+        if (list.Any(p => p.Id == ActiveProfile && Host(p.Server) == host)) return;
+        var matches = list.Where(p => Host(p.Server) == host).Take(2).ToList();
+        ActiveProfile = matches.Count == 1 ? matches[0].Id : null;
     }
+
+    static string? Host(string server) =>
+        Uri.TryCreate(server.Contains("://") ? server : "https://" + server, UriKind.Absolute, out var uri)
+            ? uri.IdnHost.ToLowerInvariant() : null;
 
     async Task StopAndWaitAsync(VpnState state, CancellationToken ct)
     {
