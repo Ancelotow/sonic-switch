@@ -90,4 +90,30 @@ public static class Necli
         }
         return result;
     }
+
+    /// <summary>
+    /// Reads <c>-s</c>, <c>-u</c> and <c>-d</c> from the arguments of a shortcut that launches NetExtender.
+    /// A password (<c>-p</c>) is ignored: secrets are only typed in SonicSwitch. Null without a server.
+    /// </summary>
+    public static VpnProfile? ParseShortcut(string arguments, string name)
+    {
+        var tokens = new List<string>();
+        var current = new System.Text.StringBuilder();
+        bool quoted = false, any = false;
+        foreach (var c in arguments)
+        {
+            if (c == '"') { quoted = !quoted; any = true; }
+            else if (char.IsWhiteSpace(c) && !quoted) { if (any) tokens.Add(current.ToString()); current.Clear(); any = false; }
+            else { current.Append(c); any = true; }
+        }
+        if (any) tokens.Add(current.ToString());
+
+        string Value(string flag)
+        {
+            var i = tokens.FindIndex(t => t.Equals(flag, StringComparison.OrdinalIgnoreCase));
+            return i >= 0 && i + 1 < tokens.Count ? tokens[i + 1].Trim() : "";
+        }
+        var server = Value("-s");
+        return server.Length == 0 ? null : new VpnProfile { Name = name, Server = server, Username = Value("-u"), Domain = Value("-d") };
+    }
 }

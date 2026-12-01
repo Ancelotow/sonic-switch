@@ -71,7 +71,15 @@ sealed class MainForm : Form
             ActiveLinkColor = Theme.Teal, LinkBehavior = LinkBehavior.HoverUnderline,
         };
         import.LinkClicked += async (_, _) => await ImportAsync(showResult: true);
+        var importShortcut = new LinkLabel
+        {
+            Text = "Importer un raccourci (.lnk)", AutoSize = false, Dock = DockStyle.Top, Height = 26,
+            TextAlign = ContentAlignment.MiddleCenter, Font = Theme.Ui(8.5f), LinkColor = Theme.Secondary,
+            ActiveLinkColor = Theme.Teal, LinkBehavior = LinkBehavior.HoverUnderline,
+        };
+        importShortcut.LinkClicked += (_, _) => ImportShortcut();
         var bottom = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12), BackColor = Theme.Sidebar };
+        bottom.Controls.Add(importShortcut);
         bottom.Controls.Add(import);
         bottom.Controls.Add(add);
 
@@ -79,7 +87,7 @@ sealed class MainForm : Form
         sidebar.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         sidebar.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         sidebar.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        sidebar.RowStyles.Add(new RowStyle(SizeType.Absolute, LogicalToDeviceUnits(96)));
+        sidebar.RowStyles.Add(new RowStyle(SizeType.Absolute, LogicalToDeviceUnits(122)));
         sidebar.Controls.AddRange([header, search, list, bottom]);
 
         detail.Controls.Add(content);
@@ -427,12 +435,30 @@ sealed class MainForm : Form
             && string.Equals(a.Domain, b.Domain, StringComparison.OrdinalIgnoreCase);
     }
 
-    void Edit(VpnProfile? profile)
+    /// <summary>Pre-fills the editor from a .lnk that launches NetExtender with -s/-u/-d; the user adds the password.</summary>
+    void ImportShortcut()
     {
         if (!ready || Busy) return;
-        var existing = profile is not null;
+        using var pick = new OpenFileDialog { Title = "Importer un raccourci NetExtender", Filter = "Raccourcis (*.lnk)|*.lnk", DereferenceLinks = false };
+        if (pick.ShowDialog(this) != DialogResult.OK) return;
+        VpnProfile? found;
+        try
+        {
+            dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!)!;
+            found = Necli.ParseShortcut((string)shell.CreateShortcut(pick.FileName).Arguments, Path.GetFileNameWithoutExtension(pick.FileName));
+        }
+        catch (Exception e) { message = "Impossible de lire le raccourci. " + e.Message; Render(); return; }
+        if (found is null) { notice = "Ce raccourci ne contient pas de serveur NetExtender (-s)."; Render(); return; }
+        notice = null;
+        Edit(found, existing: false);
+    }
+
+    void Edit(VpnProfile? profile, bool? existing = null)
+    {
+        if (!ready || Busy) return;
+        existing ??= profile is not null;
         profile ??= new VpnProfile();
-        using var editor = new ProfileEditor(profile, existing, savedPasswords.Contains(profile.Id), Save);
+        using var editor = new ProfileEditor(profile, existing.Value, savedPasswords.Contains(profile.Id), Save);
         editor.ShowDialog(this);
     }
 
