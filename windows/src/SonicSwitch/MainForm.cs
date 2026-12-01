@@ -231,9 +231,11 @@ sealed class MainForm : Form
         var title = monitoringError is not null ? "État VPN indisponible"
             : state == VpnState.Connected ? $"{ActiveProfile?.Name ?? "NetExtender"} · Connecté"
             : "Aucun VPN SonicWall actif";
-        var texts = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, BackColor = Color.Transparent, WrapContents = false, Margin = new Padding(0, 5, 0, 0) };
-        texts.Controls.Add(Theme.Text(title, Theme.Semibold(9.5f)));
-        if (monitoringError is not null) { texts.Controls.Add(Theme.Text(monitoringError, Theme.Ui(8.5f), Theme.Secondary)); card.Height = 64; }
+        // One line each, cut with "…": the buttons take the space they need and the text must not wrap out of the card.
+        var texts = new Panel { Dock = DockStyle.Fill, BackColor = Color.Transparent, Margin = new Padding(0, 5, 0, 0) };
+        static Label Line(Label l) { l.AutoSize = false; l.AutoEllipsis = true; l.Dock = DockStyle.Top; l.Height = l.PreferredHeight; return l; }
+        if (monitoringError is not null) { texts.Controls.Add(Line(Theme.Text(monitoringError, Theme.Ui(8.5f), Theme.Secondary))); card.Height = 64; }
+        texts.Controls.Add(Line(Theme.Text(title, Theme.Semibold(9.5f)))); // added last, so docked at the top
         var actions = new FlowLayoutPanel { AutoSize = true, BackColor = Color.Transparent, WrapContents = false, Margin = Padding.Empty };
         if (Busy)
         {
