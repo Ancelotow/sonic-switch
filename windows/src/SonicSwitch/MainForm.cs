@@ -132,7 +132,7 @@ sealed class MainForm : Form
         base.OnFormClosing(e);
     }
 
-    void ShowWindow() { Show(); WindowState = FormWindowState.Normal; Activate(); }
+    internal void ShowWindow() { Show(); WindowState = FormWindowState.Normal; Activate(); }
 
     void OpenNetExtender()
     {
