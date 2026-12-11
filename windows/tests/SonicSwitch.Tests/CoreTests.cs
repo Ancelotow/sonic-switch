@@ -191,6 +191,8 @@ public class ConnectorTests
         Assert.Null(c.ActiveProfile);
         c.Observe(VpnState.Connected, "other", [A, B]);
         Assert.Null(c.ActiveProfile);
+        c.Observe(VpnState.Connected, "http://", [A with { Server = "http://" }]); // unparsable on both sides
+        Assert.Null(c.ActiveProfile);
     }
 
     [Fact]
