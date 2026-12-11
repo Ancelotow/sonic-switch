@@ -64,6 +64,7 @@ public sealed class VpnConnector(IVpnTransport transport, TimeSpan? disconnectTi
         if (state == VpnState.Disconnected) { ActiveProfile = null; return; }
         if (state != VpnState.Connected || server is null || profiles is null) return;
         var host = Host(server);
+        if (host is null) return; // unparsable server: null == null would match any profile with a bad host
         var list = profiles.ToList();
         if (list.Any(p => p.Id == ActiveProfile && Host(p.Server) == host)) return;
         var matches = list.Where(p => Host(p.Server) == host).Take(2).ToList();
